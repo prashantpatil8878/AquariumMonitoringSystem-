@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Aquarium Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <main id="authScreen" class="auth-wrap">
+    <section class="auth-card">
+
+      <div class="brand-mark">🐠</div>
+      <p class="eyebrow">IOT AQUARIUM MANAGEMENT</p>
+
+      <!-- LOGIN FORM -->
+      <div id="loginSection">
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to monitor your aquarium in real time.</p>
+
+        <form id="loginForm">
+          <label for="email">Email</label>
+          <input id="email" type="email"
+            placeholder="you@example.com" required />
+
+          <label for="password">Password</label>
+          <input id="password" type="password"
+            placeholder="Enter password" required minlength="6" />
+
+          <button class="primary full" type="submit">
+            Login
+          </button>
+        </form>
+
+        <button id="resetPasswordBtn"
+          class="text-button" type="button">
+          Forgot password?
+        </button>
+
+        <p class="muted">Don't have an account?</p>
+
+        <button id="showRegisterBtn"
+          class="text-button" type="button">
+          Create New Account
+        </button>
+      </div>
+
+      <!-- REGISTRATION FORM -->
+      <div id="registerSection" class="hidden">
+        <h1>Create Account</h1>
+        <p class="muted">Register to access your aquarium dashboard.</p>
+
+        <form id="registerForm">
+          <label for="signupName">Full Name</label>
+          <input id="signupName" type="text"
+            placeholder="Enter your name" required />
+
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" type="email"
+            placeholder="Enter your email" required />
+
+          <label for="signupPassword">Password</label>
+          <input id="signupPassword" type="password"
+            placeholder="Create password" required minlength="6" />
+
+          <label for="confirmPassword">Confirm Password</label>
+          <input id="confirmPassword" type="password"
+            placeholder="Confirm password" required minlength="6" />
+
+          <button class="primary full" type="submit">
+            Register
+          </button>
+        </form>
+
+        <p class="muted">Already have an account?</p>
+
+        <button id="showLoginBtn"
+          class="text-button" type="button">
+          Back to Login
+        </button>
+      </div>
+
+      <p id="authMessage" class="message"
+        aria-live="polite"></p>
+
+    </section>
+  </main>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="appScreen" class="app-shell hidden">
+
+    <aside class="sidebar">
+
+      <div class="side-brand">
+        <span>🐠</span>
+        <div>
+          <strong>Smart Aquarium</strong>
+          <small>Monitoring System</small>
+        </div>
+      </div>
+
+      <nav>
+        <a class="nav-link active" href="#overview">▦ &nbsp; Overview</a>
+        <a class="nav-link" href="#analytics">⌁ &nbsp; Analytics</a>
+        <a class="nav-link" href="#controls">⏻ &nbsp; Device Control</a>
+        <a class="nav-link" href="#alerts">♢ &nbsp; Alerts</a>
+      </nav>
+
+      <div class="side-bottom">
+        <div class="connection">
+          <span id="connectionDot" class="dot"></span>
+          <span id="connectionText">Connecting…</span>
+        </div>
+
+        <button id="logoutBtn" class="logout">
+          ↪ Logout
+        </button>
+      </div>
+
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">AQUARIUM OVERVIEW</p>
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="user-chip">
+          <span class="avatar">SP</span>
+          <span id="userEmail">User</span>
+        </div>
+      </header>
+
+      <!-- LIVE SENSOR READINGS -->
+      <section id="overview" class="section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Live sensor readings</h2>
+            <p class="muted">Latest values received from ESP32</p>
+          </div>
+          <span id="lastUpdated" class="updated">
+            Waiting for data…
+          </span>
+        </div>
+
+        <div class="sensor-grid">
+
+          <article class="sensor-card">
+            <div class="sensor-top">
+              <span>Temperature</span>
+              <span class="sensor-icon orange">℃</span>
+            </div>
+            <strong id="temperature" class="reading">--</strong>
+            <small>Water temperature · °C</small>
+            <span id="temperatureStatus" class="status neutral">No data</span>
+          </article>
+
+          <article class="sensor-card">
+            <div class="sensor-top">
+              <span>pH Level</span>
+              <span class="sensor-icon purple">pH</span>
+            </div>
+            <strong id="ph" class="reading">--</strong>
+            <small>Water acidity / alkalinity</small>
+            <span id="phStatus" class="status neutral">No data</span>
+          </article>
+
+          <article class="sensor-card">
+            <div class="sensor-top">
+              <span>Turbidity</span>
+              <span class="sensor-icon blue">≈</span>
+            </div>
+            <strong id="turbidity" class="reading">--</strong>
+            <small>Water clarity · NTU</small>
+            <span id="turbidityStatus" class="status neutral">No data</span>
+          </article>
+
+          <article class="sensor-card">
+            <div class="sensor-top">
+              <span>Water flow</span>
+              <span class="sensor-icon green">↝</span>
+            </div>
+            <strong id="flow" class="reading">--</strong>
+            <small>Flow rate · L/min</small>
+            <span id="flowStatus" class="status neutral">No data</span>
+          </article>
+
+          <article class="sensor-card">
+            <div class="sensor-top">
+              <span>Water level</span>
+              <span class="sensor-icon cyan">▤</span>
+            </div>
+            <strong id="waterLevel" class="reading">--</strong>
+            <small>Tank level · %</small>
+            <div class="level-track">
+              <div id="levelBar" class="level-fill"></div>
+            </div>
+            <span id="waterLevelStatus" class="status neutral">No data</span>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="analytics" class="section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Water analytics</h2>
+            <p class="muted">Recent sensor history</p>
+          </div>
+
+          <select id="historyRange" aria-label="History range">
+            <option value="20">Latest 20 records</option>
+            <option value="50">Latest 50 records</option>
+            <option value="100">Latest 100 records</option>
+          </select>
+        </div>
+
+        <div class="chart-grid">
+
+          <article class="panel">
+            <h3>Temperature (°C)</h3>
+            <canvas id="temperatureChart"></canvas>
+          </article>
+
+          <article class="panel">
+            <h3>pH level</h3>
+            <canvas id="phChart"></canvas>
+          </article>
+
+          <article class="panel">
+            <h3>Turbidity (NTU)</h3>
+            <canvas id="turbidityChart"></canvas>
+          </article>
+
+          <article class="panel">
+            <h3>Water flow (L/min)</h3>
+            <canvas id="flowChart"></canvas>
+          </article>
+
+          <article class="panel">
+            <h3>Water level (%)</h3>
+            <canvas id="levelChart"></canvas>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- DEVICE CONTROL -->
+      <section id="controls" class="section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Device control</h2>
+            <p class="muted">
+              Commands are sent to Firebase for ESP32 to read.
+            </p>
+          </div>
+        </div>
+
+        <div class="control-grid">
+
+          <article class="control-card">
+            <div>
+              <h3>Water pump</h3>
+              <p class="muted">Water circulation</p>
+            </div>
+
+            <label class="switch">
+              <input id="pumpSwitch" type="checkbox">
+              <span></span>
+            </label>
+
+            <b id="pumpState">OFF</b>
+          </article>
+
+          <article class="control-card">
+            <div>
+              <h3>Aerator</h3>
+              <p class="muted">Oxygenation</p>
+            </div>
+
+            <label class="switch">
+              <input id="aeratorSwitch" type="checkbox">
+              <span></span>
+            </label>
+
+            <b id="aeratorState">OFF</b>
+          </article>
+
+          <article class="control-card">
+            <div>
+              <h3>Fish feeder</h3>
+              <p class="muted">Trigger feeding motor</p>
+            </div>
+
+            <button id="feedBtn" class="primary">
+              Feed now
+            </button>
+
+            <b id="feederState">Ready</b>
+          </article>
+
+        </div>
+
+        <p class="hint">
+          Safety: test relay outputs without connecting the pump/aerator
+          first. Use a suitable driver/relay and separate power supply.
+        </p>
+
+      </section>
+
+      <!-- ALERTS -->
+      <section id="alerts" class="section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Alerts & notifications</h2>
+            <p class="muted">
+              Warnings generated from configured thresholds
+            </p>
+          </div>
+
+          <button id="clearAlertsBtn" class="secondary">
+            Clear list
+          </button>
+        </div>
+
+        <div id="alertList" class="alert-list">
+          <div class="empty">
+            No alerts yet. Waiting for sensor readings.
+          </div>
+        </div>
+
+      </section>
+
+      <footer>
+        Smart Aquarium Monitoring & Automated Management System
+      </footer>
+
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+
+</body>
+</html>

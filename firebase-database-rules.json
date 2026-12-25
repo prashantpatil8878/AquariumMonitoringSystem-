@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "aquarium": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
